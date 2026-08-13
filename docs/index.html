@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Feature Prioritization Cockpit — Product Strategy</title>
+    <meta name="description" content="AI-powered product feature prioritization and roadmapping cockpit for Founders and Product Owners.">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── Dashboard Container ──────────────────────────────────────────────────────── -->
+<div class="dashboard-container">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════════════════════════════ -->
+    <aside class="sidebar">
+        <div class="logo-block">
+            <div class="logo-icon">PM</div>
+            <div class="logo-text">
+                <h2>Prioritization Hub</h2>
+                <span>AI-Assisted Engine</span>
+            </div>
+        </div>
+
+        <div class="slicer-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Filters &amp; Slicers</span>
+            <span id="active-filter-badge" class="badge must" style="font-size:9px;padding:1px 6px;display:none;">Filtered</span>
+        </div>
+
+        <div class="slicer-group">
+            <label for="slicer-search">Search Keyword</label>
+            <input type="text" id="slicer-search" placeholder="Feature name or ID…">
+        </div>
+
+        <div class="slicer-group">
+            <label for="slicer-segment">Customer Segment</label>
+            <select id="slicer-segment"><option value="ALL">All Segments</option></select>
+        </div>
+
+        <div class="slicer-group">
+            <label for="slicer-category">Kano Category</label>
+            <select id="slicer-category"><option value="ALL">All Categories</option></select>
+        </div>
+
+        <div class="slicer-group">
+            <label for="slicer-source">Request Source</label>
+            <select id="slicer-source"><option value="ALL">All Sources</option></select>
+        </div>
+
+        <div class="slicer-group">
+            <label for="slicer-quarter">Roadmap Quarter</label>
+            <select id="slicer-quarter"><option value="ALL">All Quarters</option></select>
+        </div>
+
+        <div class="slicer-group">
+            <label for="slicer-status">Feature Status</label>
+            <select id="slicer-status"><option value="ALL">All Statuses</option></select>
+        </div>
+
+        <div class="slicer-group">
+            <label>Minimum RICE Score</label>
+            <div class="range-slider-row">
+                <input type="range" id="slicer-rice-min" min="0" max="100000" step="1000" value="0">
+                <span class="range-val" id="rice-val-display">0</span>
+            </div>
+        </div>
+
+        <div class="sidebar-count" id="sidebar-count">Showing 0 of 0 features</div>
+        <button class="reset-btn" id="reset-btn">Reset All Filters</button>
+    </aside>
+
+    <!-- ══ MAIN WORKSPACE ═══════════════════════════════════════════════════ -->
+    <main class="workspace">
+
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="title-area">
+                <p style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;color:var(--primary);letter-spacing:0.12em;font-weight:700;margin-bottom:2px">Executive Prioritization Cockpit</p>
+                <h1>AI-Powered Feature Framework</h1>
+                <p>B2B Enterprise SaaS Backlog Analytics &amp; Roadmapping Suite</p>
+            </div>
+            <div class="metadata-area">
+                Showing <b id="rowcount">0</b> features<br>
+                Data Lake: <b>100,050 records</b><br>
+                <span id="pipeline-ts" style="color:var(--text-faint)"></span>
+            </div>
+        </header>
+
+        <!-- ── KPI SECTION ─────────────────────────────────────────────────── -->
+        <section class="kpi-grid">
+            <div class="kpi-card" title="Total features in the current filtered view from the 1,000-feature active backlog">
+                <div class="kpi-label">Total Feature Backlog</div>
+                <div class="kpi-value" id="kpi-total-requests">0</div>
+                <div class="kpi-subtext" id="kpi-total-sub">0 high-priority</div>
+            </div>
+            <div class="kpi-card warning" title="Features with Final Priority Score ≥ 72 (capacity-gated threshold)">
+                <div class="kpi-label">High Priority Backlog</div>
+                <div class="kpi-value" id="kpi-high-priority">0</div>
+                <div class="kpi-subtext" id="kpi-high-priority-sub">0% of view backlog</div>
+            </div>
+            <div class="kpi-card success" title="High-priority features allocated to Q1 / Q2 / Q3 roadmap slots">
+                <div class="kpi-label">Roadmap Capacity</div>
+                <div class="kpi-value" id="kpi-roadmap-capacity">0</div>
+                <div class="kpi-subtext" id="kpi-roadmap-cap-sub">0% of high-priority demand</div>
+            </div>
+            <div class="kpi-card danger" title="High-priority features that qualify but exceed current roadmap capacity — deferred until next cycle">
+                <div class="kpi-label">Capacity Gap</div>
+                <div class="kpi-value" id="kpi-capacity-gap">0</div>
+                <div class="kpi-subtext" id="kpi-capacity-gap-sub">High-priority features deferred</div>
+            </div>
+            <div class="kpi-card success" title="Estimated revenue opportunity from approved features. Not guaranteed revenue.">
+                <div class="kpi-label">Est. Revenue Opportunity</div>
+                <div class="kpi-value" id="kpi-revenue-opportunity">~$0M</div>
+                <div class="kpi-subtext" id="kpi-revenue-sub">Approved features · estimated opportunity</div>
+            </div>
+        </section>
+
+        <!-- ── PRIORITIZATION FUNNEL ───────────────────────────────────────── -->
+        <section class="pipeline-story">
+            <div class="ps-header">
+                <h3>Prioritization Funnel</h3>
+                <span class="ps-subtitle">How features flow from backlog to roadmap</span>
+            </div>
+            <div class="ps-track">
+                <div class="ps-node">
+                    <div class="ps-val" id="ps-total">—</div>
+                    <div class="ps-label">Total Backlog</div>
+                </div>
+                <div class="ps-arrow">›</div>
+                <div class="ps-node warning">
+                    <div class="ps-val" id="ps-high-priority">—</div>
+                    <div class="ps-label">High Priority</div>
+                </div>
+                <div class="ps-arrow">›</div>
+                <div class="ps-node success">
+                    <div class="ps-val" id="ps-roadmapped">—</div>
+                    <div class="ps-label">Roadmapped</div>
+                </div>
+                <div class="ps-arrow">›</div>
+                <div class="ps-slots">
+                    <div class="ps-slot now">
+                        <span id="ps-q1">—</span>
+                        <label>NOW</label>
+                    </div>
+                    <div class="ps-slot-div"></div>
+                    <div class="ps-slot next">
+                        <span id="ps-q2">—</span>
+                        <label>NEXT</label>
+                    </div>
+                    <div class="ps-slot-div"></div>
+                    <div class="ps-slot later">
+                        <span id="ps-q3">—</span>
+                        <label>LATER</label>
+                    </div>
+                </div>
+                <div class="ps-gap-node">
+                    <div class="ps-gap-val" id="ps-gap">—</div>
+                    <div class="ps-gap-label">⚠ Capacity Gap</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── EXECUTIVE BRIEF ─────────────────────────────────────────────── -->
+        <section class="exec-brief">
+            <div class="brief-header">
+                <h3>Executive Brief</h3>
+                <span class="brief-subtitle">Dynamic summary from current filtered data</span>
+            </div>
+            <p class="brief-text" id="brief-text">Loading analysis…</p>
+            <div class="brief-indicators">
+                <div class="brief-ind build">
+                    <div class="bi-action">BUILD NOW</div>
+                    <div class="bi-count" id="brief-now">—</div>
+                    <div class="bi-sub">Q1 features</div>
+                </div>
+                <div class="brief-sep"></div>
+                <div class="brief-ind review">
+                    <div class="bi-action">REVIEW</div>
+                    <div class="bi-count" id="brief-review">—</div>
+                    <div class="bi-sub">Under review</div>
+                </div>
+                <div class="brief-sep"></div>
+                <div class="brief-ind defer">
+                    <div class="bi-action">DEFER</div>
+                    <div class="bi-count" id="brief-defer">—</div>
+                    <div class="bi-sub">Capacity gap</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── QUICK FILTERS BAR ────────────────────────────────────────────── -->
+        <div class="quick-filters-bar">
+            <span class="qf-label">Quick:</span>
+            <button class="qf-chip active" data-qf="all">All Features</button>
+            <button class="qf-chip" data-qf="high-priority">⭐ High Priority</button>
+            <button class="qf-chip" data-qf="build-now">🚀 Build Now (Q1)</button>
+            <button class="qf-chip" data-qf="high-revenue">💰 High Revenue</button>
+            <button class="qf-chip" data-qf="neg-sentiment">⚠ Negative Sentiment</button>
+            <button class="qf-chip" data-qf="low-effort">⚡ Quick Wins (≤3 PM)</button>
+            <div class="chart-filter-badge hidden" id="chart-filter-badge">
+                Chart filter: <b id="chart-filter-text"></b>
+                <button id="chart-filter-clear" class="cf-clear">✕</button>
+            </div>
+        </div>
+
+        <!-- ── CHARTS GRID ─────────────────────────────────────────────────── -->
+        <section class="dashboard-grid">
+
+            <!-- Row 1: Impact vs Effort (span 8) + Kano (span 4) -->
+            <div class="chart-card span-8">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+                    <h3>Impact vs. Effort Matrix</h3>
+                    <button id="matrix-limit-toggle" class="badge must" style="cursor:pointer;border:none;font-size:10px;padding:3px 8px">
+                        <span id="matrix-limit-label">Showing Top 50</span> &middot; Toggle
+                    </button>
+                </div>
+                <p class="subtitle">Click a dot to inspect the feature &middot; Color = MoSCoW &middot; Quadrants guide build vs defer decisions</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartMatrix"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card span-4">
+                <h3>Kano Value Categorization</h3>
+                <p class="subtitle">Click a segment to cross-filter &middot; Distribution of classifications</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartKano"></canvas>
+                </div>
+                <div class="chart-insight" id="kano-insight"></div>
+            </div>
+
+            <!-- Section separator -->
+            <div style="grid-column: 1 / -1; height: 8px;"></div>
+
+            <!-- Row 2: Feature Priority Ranking (span 8) + RICE Distribution (span 4) -->
+            <div class="chart-card span-8" style="min-height:auto">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+                    <h3>Feature Priority Ranking — Top 20</h3>
+                    <a href="#" id="export-csv-btn" class="badge must" style="text-decoration:none;font-size:10px">Export CSV</a>
+                </div>
+                <p class="subtitle">Final priority ranking &middot; Click a row to inspect &middot; Priority Score is the composite ranking signal; RICE measures delivery efficiency</p>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:44px;text-align:center">#</th>
+                                <th style="text-align:left">Feature</th>
+                                <th class="sortable" data-col="finalPriority" style="text-align:right" title="Priority Score: Final composite signal used for feature ranking.">Priority Score &#x2195;</th>
+                                <th class="sortable" data-col="rice" style="text-align:right" title="RICE: Reach × Impact × Confidence ÷ Effort.">RICE &#x2195;</th>
+                                <th class="sortable" data-col="revenue" style="text-align:right">Revenue &#x2195;</th>
+                                <th class="sortable" data-col="demand" style="text-align:right">Demand &#x2195;</th>
+                                <th style="text-align:center">Kano</th>
+                                <th style="text-align:center">MoSCoW</th>
+                                <th style="text-align:center">Decision</th>
+                                <th style="text-align:center">Roadmap</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <tr><td colspan="10" style="text-align:center;padding:20px;color:var(--text-faint)">Loading&#x2026;</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="chart-card span-4">
+                <h3>RICE Score Distribution</h3>
+                <p class="subtitle">Click a bar to cross-filter by RICE band</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartRice"></canvas>
+                </div>
+            </div>
+
+            <!-- Section separator -->
+            <div style="grid-column: 1 / -1; height: 8px;"></div>
+
+            <!-- Row 3: High-Priority Opportunity by Customer Segment (span 4) + PM Decision (span 4) + Sentiment (span 4) -->
+            <div class="chart-card span-4">
+                <h3>High-Priority Opportunity by Customer Segment</h3>
+                <p class="subtitle">High-priority feature concentration and estimated opportunity by customer segment</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartSegment"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card span-4">
+                <h3>PM Decision Funnel</h3>
+                <p class="subtitle">Click a bar to cross-filter &middot; Decision status distribution across evaluated features</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartFunnel"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card span-4">
+                <h3>Customer Sentiment Analysis</h3>
+                <p class="subtitle">Click a bar to cross-filter &middot; AI sentiment score bands</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartSentiment"></canvas>
+                </div>
+                <div class="chart-insight" id="sentiment-insight"></div>
+            </div>
+
+            <!-- Section separator -->
+            <div style="grid-column: 1 / -1; height: 8px;"></div>
+
+            <!-- Row 4: Backlog Allocation by Roadmap Horizon (span 12) -->
+            <div class="chart-card span-12">
+                <h3>Backlog Allocation by Roadmap Horizon</h3>
+                <p class="subtitle">Capacity-gated allocation: NOW (Q1: 15) &#x2192; NEXT (Q2: 35) &#x2192; LATER (Q3: 80) &#x2192; Deferred / Not Roadmapped (870)</p>
+                <div class="chart-wrapper" style="min-height:250px">
+                    <canvas id="chartMoscowQ"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ── ROADMAP BOARD ────────────────────────────────────────────────── -->
+        <section class="chart-card" style="min-height:auto">
+            <h3>Product Roadmap Board</h3>
+            <p class="subtitle">Capacity-aware Now / Next / Later allocation · Click any card to inspect · Revenue shown per column</p>
+            <div class="roadmap-board">
+                <div class="roadmap-col" id="roadmap-now">
+                    <div class="roadmap-col-header now">
+                        <span>NOW <span class="rch-quarter">(Q1)</span></span>
+                        <span class="rch-right">
+                            <span id="roadmap-now-count">0</span> features
+                            <span class="rch-rev" id="roadmap-now-rev"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="roadmap-col" id="roadmap-next">
+                    <div class="roadmap-col-header next">
+                        <span>NEXT <span class="rch-quarter">(Q2)</span></span>
+                        <span class="rch-right">
+                            <span id="roadmap-next-count">0</span> features
+                            <span class="rch-rev" id="roadmap-next-rev"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="roadmap-col" id="roadmap-later">
+                    <div class="roadmap-col-header later">
+                        <span>LATER <span class="rch-quarter">(Q3+)</span></span>
+                        <span class="rch-right">
+                            <span id="roadmap-later-count">0</span> features
+                            <span class="rch-rev" id="roadmap-later-rev"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── FOOTER ──────────────────────────────────────────────────────── -->
+        <footer class="dashboard-footer">
+            <span>AI-Powered Feature Prioritization Cockpit · B2B SaaS Product Strategy · Built by Girish Shenoy</span>
+            <span>RICE = Reach × Impact × Confidence ÷ Effort · Priority threshold: ≥ 72</span>
+        </footer>
+
+    </main>
+
+    <!-- ══ SLIDE-OUT FEATURE DETAIL DRAWER ═══════════════════════════════════ -->
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <div class="drawer-title">
+                <span id="drawer-feat-id">F-000000</span>
+                <h2 id="drawer-title">Feature Name</h2>
+            </div>
+            <button class="drawer-close" id="drawer-close-btn">✕</button>
+        </div>
+
+        <div class="drawer-body">
+
+            <!-- RECOMMENDATION (top) -->
+            <div class="drawer-section">
+                <h4>Recommendation</h4>
+                <div id="drawer-recommendation"></div>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="drawer-section">
+                <h4>Description</h4>
+                <p class="drawer-desc" id="drawer-desc"></p>
+            </div>
+
+            <!-- CLASSIFICATION -->
+            <div class="drawer-section">
+                <h4>Framework Classification</h4>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+                    <span id="drawer-moscow" class="badge must">MoSCoW</span>
+                    <span id="drawer-kano" class="badge could">Kano</span>
+                    <span id="drawer-pm-decision" class="badge must">Decision</span>
+                </div>
+            </div>
+
+            <!-- RICE BREAKDOWN -->
+            <div class="drawer-section">
+                <h4>RICE Score &amp; Breakdown</h4>
+                <div id="drawer-rice"></div>
+            </div>
+
+            <!-- STATS GRID -->
+            <div class="drawer-section">
+                <h4>Feature Metrics</h4>
+                <div class="drawer-stat-grid">
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-source">—</div>
+                        <div class="drawer-stat-label">Request Source</div>
+                    </div>
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-segment">—</div>
+                        <div class="drawer-stat-label">Customer Segment</div>
+                    </div>
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-effort">—</div>
+                        <div class="drawer-stat-label">Development Effort</div>
+                    </div>
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-cost">—</div>
+                        <div class="drawer-stat-label">Est. Dev Cost</div>
+                    </div>
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-revenue">—</div>
+                        <div class="drawer-stat-label">Est. Revenue Potential</div>
+                    </div>
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-ai-sentiment">—</div>
+                        <div class="drawer-stat-label">AI Sentiment</div>
+                    </div>
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-complexity">—</div>
+                        <div class="drawer-stat-label">Tech Complexity</div>
+                    </div>
+                    <div class="drawer-stat">
+                        <div class="drawer-stat-val" id="drawer-risk">—</div>
+                        <div class="drawer-stat-label">Tech Risk</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRIORITY SCORE -->
+            <div class="drawer-section">
+                <h4>Priority Score</h4>
+                <div style="background:var(--bg-input);border-radius:8px;padding:14px;text-align:center;border:1px dashed var(--border)">
+                    <div class="drawer-stat-val" id="drawer-final-priority" style="font-size:28px;color:var(--primary)">—</div>
+                    <div class="drawer-stat-label">Final Priority Score (0–100)</div>
+                    <div style="font-size:10px;color:var(--text-faint);margin-top:4px">AI Score: <span id="drawer-ai-priority">—</span> · Roadmap: <span id="drawer-quarter">—</span></div>
+                </div>
+            </div>
+
+            <!-- PAIN SIGNAL -->
+            <div id="drawer-pain-signal" style="display:none;padding:10px 12px;background:rgba(220,38,38,0.08);border:1px solid var(--danger);border-radius:8px;font-size:12px;color:var(--danger);line-height:1.6"></div>
+
+        </div>
+    </div>
+
+</div>
+<!-- end .dashboard-container -->
+
+<script src="app.js"></script>
+</body>
+</html>
