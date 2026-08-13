@@ -5,7 +5,7 @@ An AI-assisted Product Management & Product Strategy decision-support system tra
 📊 **Data Coverage:** 100,050 user-feedback records / 1,000 active candidate features  
 🌐 **Live Interactive Demo:** [Launch Live Demo](https://girishshenoy16.github.io/AI-Powered-Product-Feature-Prioritization-Framework/)  
 💻 **Interactive Portal (Local):** [docs/index.html](docs/index.html)  
-📂 **Executive Deliverables:** (Executive Summary)[reports/executive_summary.md] · (Project Report)[reports/project_report.md]
+📂 **Executive Deliverables:** [Executive Summary](reports/executive_summary.md) · [Project Report](reports/project_report.md)
 
 ---
 
@@ -14,7 +14,7 @@ An AI-assisted Product Management & Product Strategy decision-support system tra
 ---
 
 > [!IMPORTANT]
-> **C-Suite Strategic Action Plan (Product Strategy):**
+> **Strategic Action Plan (Product Strategy):**
 > 1. **Enforce Capacity Management:** 205 features qualify as high priority (Final Priority Score ≥ 72.0) against a strict roadmap capacity of 130 slots, creating a **75-feature capacity constraint that requires explicit roadmap trade-offs and prevents capacity over-allocation.**
 > 2. **Target Enterprise & Mid-Market Opportunities:** Focus engineering squads on Enterprise (\$43.8M) and Mid-Market (\$22.1M) segments, which account for **89% (\$65.9M)** of the total **\$74.2M** high-priority revenue potential.
 > 3. **Address Negative Sentiment Pain Points:** Prioritize **113 high-priority features** associated with negative customer sentiment (≤ -0.2), representing approximately **\$34.1M** in associated revenue opportunity.
