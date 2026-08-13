@@ -478,6 +478,21 @@ def main():
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(dashboard_data, f, indent=2)
     print(f"Dashboard JSON data exported successfully to {json_path}")
+
+    # Also export docs/dashboard_data.js as offline/GitHub Pages fallback
+    js_path = "docs/dashboard_data.js"
+    with open(js_path, "w", encoding="utf-8") as f:
+        f.write("window.DASHBOARD_DATA = " + json.dumps(dashboard_data, indent=2) + ";\n")
+    print(f"Dashboard JS data fallback exported successfully to {js_path}")
+
+    # Synchronize root copies for root-level deployment flexibility
+    with open("dashboard_data.json", "w", encoding="utf-8") as f:
+        json.dump(dashboard_data, f, indent=2)
+    with open("dashboard_data.js", "w", encoding="utf-8") as f:
+        f.write("window.DASHBOARD_DATA = " + json.dumps(dashboard_data, indent=2) + ";\n")
+    with open("data/processed/dashboard_data.json", "w", encoding="utf-8") as f:
+        json.dump(dashboard_data, f, indent=2)
+
     print("Pipeline execution complete.")
 
 

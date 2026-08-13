@@ -42,30 +42,73 @@ const SORT_FIELDS = {
 // ─────────────────────────────────────────────────────────────────────────────
 function initDashboard() {
     if (masterData) return;
-    fetch('dashboard_data.json')
-        .then(r => {
-            if (!r.ok) throw new Error(`HTTP error ${r.status}: ${r.statusText}`);
-            return r.json();
-        })
-        .then(d => {
-            masterData = d;
+
+    // Fast-path: if window.DASHBOARD_DATA was pre-loaded via script tag and fetch might be restricted (e.g. file://)
+    const isLocalFile = window.location.protocol === 'file:';
+
+    const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+    const candidateUrls = [
+        'dashboard_data.json',
+        './dashboard_data.json',
+        basePath + 'dashboard_data.json',
+        'docs/dashboard_data.json',
+        './docs/dashboard_data.json',
+        basePath + 'docs/dashboard_data.json'
+    ];
+
+    function tryFetch(index) {
+        if (index >= candidateUrls.length || isLocalFile) {
+            // Check for window.DASHBOARD_DATA fallback
+            if (typeof window.DASHBOARD_DATA !== 'undefined' && window.DASHBOARD_DATA && window.DASHBOARD_DATA.features) {
+                masterData = window.DASHBOARD_DATA;
+                filteredFeatures = [...masterData.features];
+                boot();
+                return;
+            }
+            showDataError();
+            return;
+        }
+
+        const url = candidateUrls[index];
+        fetch(url)
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(d => {
+                if (!d || !d.features) throw new Error('Invalid JSON format');
+                masterData = d;
+                filteredFeatures = [...masterData.features];
+                boot();
+            })
+            .catch(() => {
+                tryFetch(index + 1);
+            });
+    }
+
+    function showDataError() {
+        // Final fallback check
+        if (typeof window.DASHBOARD_DATA !== 'undefined' && window.DASHBOARD_DATA && window.DASHBOARD_DATA.features) {
+            masterData = window.DASHBOARD_DATA;
             filteredFeatures = [...masterData.features];
             boot();
-        })
-        .catch(err => {
-            console.error('Data load error:', err);
-            const ws = document.querySelector('main.workspace');
-            if (ws) {
-                ws.innerHTML = `
-                    <div style="padding:40px;text-align:center;color:var(--danger)">
-                        <h2>Data Connection Error</h2>
-                        <p style="margin-top:10px;color:var(--text-muted)">
-                            Could not load <code>dashboard_data.json</code>.<br>
-                            If viewing locally via <code>file://</code>, please run a local web server (e.g. <code>npx serve docs</code> or <code>python -m http.server</code>).
-                        </p>
-                    </div>`;
-            }
-        });
+            return;
+        }
+        const ws = document.querySelector('main.workspace');
+        if (ws) {
+            ws.innerHTML = `
+                <div style="padding:40px;text-align:center;color:var(--danger)">
+                    <h2>Data Connection Error</h2>
+                    <p style="margin-top:10px;color:var(--text-muted)">
+                        Could not load <code>dashboard_data.json</code>.<br>
+                        If viewing locally via <code>file://</code>, please run a local web server (e.g. <code>python -m http.server 8000 --directory docs</code> or <code>npx serve docs</code>).<br>
+                        On GitHub Pages, ensure repository settings under <strong>Settings &rarr; Pages</strong> are set to <strong>Branch: main / folder: /docs</strong>.
+                    </p>
+                </div>`;
+        }
+    }
+
+    tryFetch(0);
 }
 
 
