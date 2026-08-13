@@ -3,9 +3,9 @@
 An AI-assisted Product Management & Product Strategy decision-support system transforming high-volume customer feedback into defensible, capacity-constrained product roadmaps.
 
 📊 **Data Coverage:** 100,050 user-feedback records / 1,000 active candidate features  
-🌐 **Live Interactive Demo:** [Launch GitHub Pages Cockpit](https://girishshenoy16.github.io/AI-Powered-Product-Feature-Prioritization-Framework/)  
+🌐 **Live Interactive Demo:** [Launch Live Demo](https://girishshenoy16.github.io/AI-Powered-Product-Feature-Prioritization-Framework/)  
 💻 **Interactive Portal (Local):** [docs/index.html](docs/index.html)  
-📂 **Executive Deliverables:** [reports/executive_summary.md](Executive Summary) · [reports/project_report.md](Project Report)
+📂 **Executive Deliverables:** (Executive Summary)[reports/executive_summary.md] · (Project Report)[reports/project_report.md]
 
 ---
 
