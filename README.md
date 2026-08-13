@@ -104,7 +104,7 @@ The composite 0–100 ranking score is computed as follows:
 
 $$\text{Raw Priority} = \Big[ \text{Demand}_{(25)} + \text{Align}_{(20)} + \text{Value}_{(15)} + \text{Conf}_{(15)} + \text{Impact}_{(15)} - \text{Penalties} \Big] \times \text{KanoMult}$$
 
-$$\text{Final Priority Score} = \text{PM\_Override}(\text{Raw Priority})$$
+$$\text{Final Priority Score} = \text{PM\Override}(\text{Raw Priority})$$
 
 1. **AI Demand Signal (0–25 pts):** `(AI_Demand_Score / 100) × 25`  
    *Combines normalized request volume (65%) with user sentiment pain severity (35%). Sentiment is represented on a -1 to +1 scale, where -1 represents strongly negative sentiment and +1 represents strongly positive sentiment.*
